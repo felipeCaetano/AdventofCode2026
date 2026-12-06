@@ -1,4 +1,6 @@
 import math
+from itertools import combinations
+
 
 TREE = "#"
 GROUND = "."
@@ -20,25 +22,26 @@ def locate_trees(entrada):
 
 
 def calculate_distances():
-    dist_a = 0
-    dist_b = 0
-    squares = 0
-    for idx, tree in enumerate(tree_locs):
-        for idy, nxt_tree in enumerate(tree_locs[idx+1:]):
-            if dist_a != dist_b:
-                dist_a = dist_b = 0
-                continue
-            dist = math.sqrt((nxt_tree[0] - tree[0])**2 + ((nxt_tree[1] - tree[1])**2))
-            if idy == 0:
-                dist_a = dist_b = dist
-            else:
-                dist_a = dist
-            if idy == 3:
-                break
-        else:
-            squares += 1
-    return squares % 3
+    total = 0
 
+    for x, y in tree_locs:
+        for px, py in tree_locs:
+            if (x, y) == (px, py):
+                continue
+
+            dx = px - x
+            dy = py - y
+
+            # Rotação de 90 graus
+            for rx, ry in [(-dy, dx), (dy, -dx)]:
+                terceiro = (px + rx, py + ry)
+                quarto = (x + rx, y + ry)
+
+                if terceiro in tree_locs and quarto in tree_locs:
+                    total += 1
+
+        # Cada quadrado é encontrado 4 vezes
+    return total // 8
 
 
 def main():
